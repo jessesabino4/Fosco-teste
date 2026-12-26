@@ -7,6 +7,12 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Fosco Game — Teste de Mecânica</title>
   <style>
+    @font-face {
+      font-family: 'TwelveTonGoldfish';
+      src: url('Menu/twelve_ton_goldfish/Twelve%20Ton%20Goldfish.ttf') format('truetype');
+      font-display: swap;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -21,7 +27,7 @@
       height: 100%;
       background: #0d1014;
       color: #f3f4f6;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: 'TwelveTonGoldfish', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -53,16 +59,89 @@
 
     .hud {
       position: absolute;
-      top: 12px;
+      top: 56px;
       left: 12px;
       background: rgba(10, 12, 16, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(6px);
-      padding: 8px 12px;
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11px;
       line-height: 1.5;
       pointer-events: none;
+    }
+
+    /* ===== Barra de Vida (Canto Superior Esquerdo) ===== */
+    .hp-wrap {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 12, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      padding: 6px 10px;
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .hp-label {
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: #ffd166;
+    }
+
+    .hp-bar {
+      width: 120px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #ff9f1c, #22c55e);
+      border-radius: 999px;
+      transition: width 0.18s ease-out;
+    }
+
+    .menu-logo {
+      width: min(320px, 68vw);
+      max-height: 170px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65));
+    }
+
+    /* ===== Tela de Fim de Jogo ===== */
+    .gameover {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      background: #000000;
+      text-align: center;
+      z-index: 25;
+    }
+
+    .gameover.show {
+      display: flex;
+    }
+
+    .gameover-title {
+      font-size: clamp(36px, 6vw, 60px);
+      letter-spacing: 0.08em;
+      color: #ff6b6b;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
     }
 
     .hud kbd {
@@ -96,9 +175,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 16px;
       padding: 24px;
-      background: radial-gradient(circle at 50% 40%, #1d242d 0%, #0d1014 80%);
+      background: #000000;
       text-align: center;
       z-index: 20;
     }
@@ -108,7 +187,7 @@
     }
 
     .loading-title {
-      font-size: clamp(20px, 4vw, 32px);
+      font-size: clamp(28px, 5vw, 44px);
       font-weight: 800;
       letter-spacing: 0.08em;
       color: #ffd166;
@@ -116,15 +195,15 @@
     }
 
     .loading-sub {
-      font-size: clamp(12px, 2.2vw, 14px);
+      font-size: clamp(18px, 3vw, 24px);
       color: #cbd5e1;
     }
 
     .progress-wrap {
-      width: min(360px, 82%);
-      height: 12px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      width: min(380px, 84%);
+      height: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -138,16 +217,16 @@
     }
 
     .progress-text {
-      font-size: 13px;
+      font-size: clamp(18px, 2.8vw, 22px);
       font-variant-numeric: tabular-nums;
       color: #f8fafc;
     }
 
     .start-btn {
       display: none;
-      margin-top: 6px;
-      padding: 12px 34px;
-      font-size: 16px;
+      margin-top: 8px;
+      padding: 14px 40px;
+      font-size: clamp(20px, 3.2vw, 26px);
       font-weight: 800;
       letter-spacing: 0.06em;
       color: #0d1014;
@@ -275,7 +354,7 @@
 <body>
   <div class="frame">
     <div id="loading" class="loading">
-      <div class="loading-title">Fosco Game</div>
+      <img src="Menu/logo%20do%20fosco.png" alt="Logo do Fosco" class="menu-logo" />
       <div id="loading-sub" class="loading-sub">Carregando cenário e sprites...</div>
       <div class="progress-wrap">
         <div id="progress-bar" class="progress-bar"></div>
@@ -283,7 +362,18 @@
       <div id="progress-text" class="progress-text">0% (0 / 0)</div>
       <button id="start-btn" class="start-btn" type="button">JOGAR</button>
     </div>
+    <div id="gameover" class="gameover">
+      <img src="Menu/logo%20do%20fosco.png" alt="Logo do Fosco" class="menu-logo" />
+      <div class="gameover-title">Fim de Jogo</div>
+      <button id="retry-btn" class="start-btn ready" type="button">Tentar de novo</button>
+    </div>
     <canvas id="game" width="1280" height="720"></canvas>
+    <div class="hp-wrap">
+      <span class="hp-label">FOSCO</span>
+      <div class="hp-bar">
+        <div id="hp-fill" class="hp-fill"></div>
+      </div>
+    </div>
     <div class="hud">
       <div><kbd>←</kbd> <kbd>→</kbd> Correr &nbsp; <kbd>Espaço</kbd> Pular &nbsp; <kbd>A</kbd> Sacar / Atirar (segurar)
       </div>
@@ -306,6 +396,9 @@
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
     const loadingEl = document.getElementById('loading');
+    const gameoverEl = document.getElementById('gameover');
+    const retryBtnEl = document.getElementById('retry-btn');
+    const hpFillEl = document.getElementById('hp-fill');
     const stateEl = document.getElementById('state');
 
     const W = canvas.width;
@@ -379,16 +472,53 @@
       speed: 360,
       jumpForce: -720,
       gravity: 1900,
-      state: 'idle', // idle | start_run | run | draw | shoot | holster
+      state: 'idle', // idle | start_run | run | draw | shoot | holster | dying | dead
       frame: 0,
       frameTimer: 0,
       shootCooldown: 0,
+      hp: 3,
+      maxHp: 3,
+      invulnTimer: 0,
       scale: 0.58, // compensa sprites em 360x640 (WebP) mantendo mesmo tamanho na tela
     };
 
+    function updateHpBar() {
+      const pct = Math.max(0, (player.hp / player.maxHp) * 100);
+      hpFillEl.style.width = `${pct}%`;
+    }
+
+    function resetGame() {
+      player.x = 280;
+      player.y = GROUND_Y;
+      player.vx = 0;
+      player.vy = 0;
+      player.facing = 1;
+      player.onGround = true;
+      player.state = 'idle';
+      player.frame = 0;
+      player.frameTimer = 0;
+      player.shootCooldown = 0;
+      player.hp = player.maxHp;
+      player.invulnTimer = 0;
+      bullets.length = 0;
+      enemyBullets.length = 0;
+      particles.length = 0;
+      enemies.length = 0;
+      enemySpawnCooldown = 0.8;
+      updateHpBar();
+      const isMobileCropped = (window.innerWidth / Math.max(1, window.innerHeight)) < (W / H - 0.05);
+      cameraX = player.x - W * (isMobileCropped ? 0.5 : 0.35);
+      gameoverEl.classList.remove('show');
+    }
+
+    retryBtnEl.addEventListener('click', resetGame);
+
     let cameraX = 0;
     const bullets = [];
+    const enemyBullets = [];
     const particles = [];
+    const enemies = [];
+    let enemySpawnCooldown = 0;
 
     const assets = {
       bg: null,
@@ -402,6 +532,12 @@
         pulo_correndo: [],
         sacando_arma: [],
         atirando: [],
+        morrendo: [],
+      },
+      enemy1: {
+        correndo: [],
+        pulo: [],
+        morrendo: [],
       },
     };
 
@@ -413,7 +549,7 @@
       if (e.code === 'ArrowLeft') keys.left = true;
       if (e.code === 'ArrowRight') keys.right = true;
       if (e.code === 'Space') {
-        if (player.onGround && !['draw', 'shoot', 'holster'].includes(player.state)) {
+        if (player.onGround && !['draw', 'shoot', 'holster', 'dying', 'dead'].includes(player.state)) {
           const isRunning = player.state === 'run' || player.state === 'start_run' || keys.left || keys.right;
           player.state = isRunning ? 'jump_run' : 'jump_idle';
           player.frame = 0;
@@ -465,6 +601,36 @@
 
     // ===== Atualização =====
     function update(dt) {
+      if (player.invulnTimer > 0) player.invulnTimer -= dt;
+
+      // Se Fosco estiver morrendo / morto, trava controles e toca animação morrendo
+      if (player.state === 'dying' || player.state === 'dead') {
+        player.vx = 0;
+        player.vy += player.gravity * dt;
+        player.y += player.vy * dt;
+        if (player.y >= GROUND_Y) {
+          player.y = GROUND_Y;
+          player.vy = 0;
+        }
+        if (player.state === 'dying') {
+          const seq = assets.anims.morrendo;
+          player.frameTimer += dt;
+          const fd = 1 / 30;
+          while (player.frameTimer >= fd) {
+            player.frameTimer -= fd;
+            if (player.frame < seq.length - 1) {
+              player.frame++;
+            } else {
+              player.state = 'dead';
+              gameoverEl.classList.add('show');
+              break;
+            }
+          }
+        }
+        stateEl.textContent = 'Estado: Fim de Jogo';
+        return;
+      }
+
       const moving = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
 
       // Só muda direção livremente quando não estiver travado em draw/shoot/holster
@@ -523,7 +689,7 @@
         idle: 16,
         start_run: 22,
         run: 30,
-        jump_idle: 44,
+        jump_idle: 36,
         jump_run: 36,
         draw: 46,    // mais rápido
         holster: 46, // mesma velocidade rebobinando
@@ -533,7 +699,7 @@
         idle: assets.anims.parado,
         start_run: assets.anims.iniciando_corrida,
         run: assets.anims.correndo,
-        jump_idle: assets.anims.pulo_parado,
+        jump_idle: assets.anims.pulo_correndo,
         jump_run: assets.anims.pulo_correndo,
         draw: assets.anims.sacando_arma,
         holster: assets.anims.sacando_arma,
@@ -619,12 +785,285 @@
       const targetCam = player.x - W * (isMobileCropped ? 0.5 : 0.35);
       cameraX += (targetCam - cameraX) * Math.min(1, dt * 8);
 
-      // Atualiza tiros
+      // Atualiza tiros do Fosco + colisão com inimigos
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
         b.x += b.vx * dt;
         b.life -= dt;
-        if (b.life <= 0) bullets.splice(i, 1);
+
+        let hit = false;
+        for (const e of enemies) {
+          if (e.state === 'dying' || e.state === 'dead') continue;
+          const hitHalfW = 48;
+          const hitTop = e.y - 245;
+          const hitBottom = e.y;
+          if (b.x >= e.x - hitHalfW && b.x <= e.x + hitHalfW && b.y >= hitTop && b.y <= hitBottom) {
+            e.state = 'dying';
+            e.frame = 0;
+            e.frameTimer = 0;
+            e.vx = 0;
+            hit = true;
+            for (let k = 0; k < 6; k++) {
+              particles.push({
+                x: b.x,
+                y: b.y,
+                vx: (Math.random() - 0.5) * 260,
+                vy: (Math.random() - 0.5) * 260,
+                life: 0.22 + Math.random() * 0.1,
+                size: 3 + Math.random() * 4,
+                color: k % 2 === 0 ? '#ff6b6b' : '#ffd166',
+              });
+            }
+            break;
+          }
+        }
+
+        if (hit || b.life <= 0) bullets.splice(i, 1);
+      }
+
+      // ===== Inimigo (Bandido 1) =====
+      if (enemySpawnCooldown > 0) enemySpawnCooldown -= dt;
+      const activeEnemies = enemies.filter((e) => e.state !== 'dead');
+      if (activeEnemies.length === 0 && (player.state === 'run' || player.state === 'start_run' || Math.abs(player.x - 280) > 60) && enemySpawnCooldown <= 0) {
+        // Nasce atrás do limite da tela (nunca aparece do nada no meio)
+        const spawnX = player.facing >= 0 ? (cameraX + W + 140) : (cameraX - 140);
+        enemies.push({
+          x: spawnX,
+          y: GROUND_Y,
+          vx: 0,
+          vy: 0,
+          facing: spawnX >= player.x ? -1 : 1,
+          dir: -1,
+          onGround: true,
+          state: 'walk_fwd', // walk_fwd | walk_back | pause | jump | dying | dead
+          frame: 0,
+          frameTimer: 0,
+          actionTimer: 0.9 + Math.random() * 0.8,
+          shootTimer: 1.3 + Math.random() * 0.9,
+          scale: 0.58,
+          fadeTimer: 2.2,
+        });
+        enemySpawnCooldown = 1.5;
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        const eFacing = player.x < e.x ? -1 : 1;
+        if (e.state !== 'dying' && e.state !== 'dead') {
+          e.facing = eFacing;
+        }
+
+        if (e.state === 'dying') {
+          const seq = assets.enemy1.morrendo;
+          e.vy += player.gravity * dt;
+          e.y += e.vy * dt;
+          if (e.y >= GROUND_Y) {
+            e.y = GROUND_Y;
+            e.vy = 0;
+          }
+          e.frameTimer += dt;
+          const fd = 1 / 28;
+          while (e.frameTimer >= fd) {
+            e.frameTimer -= fd;
+            if (e.frame < seq.length - 1) {
+              e.frame++;
+            } else {
+              e.fadeTimer -= fd;
+              if (e.fadeTimer <= 0) {
+                e.state = 'dead';
+                break;
+              }
+            }
+          }
+          continue;
+        }
+
+        if (e.state === 'dead') {
+          enemies.splice(i, 1);
+          continue;
+        }
+
+        // IA evasiva: mantém distância e tenta desviar dos tiros do Fosco
+        e.actionTimer -= dt;
+        e.shootTimer -= dt;
+
+        const distToPlayer = Math.abs(player.x - e.x);
+        const incomingBullet = bullets.some((b) =>
+          Math.sign(b.vx) === Math.sign(e.x - b.x) &&
+          Math.abs(e.x - b.x) < 260 &&
+          Math.abs(e.y - 120 - b.y) < 120
+        );
+
+        if (e.onGround && incomingBullet && Math.random() < 0.7) {
+          e.state = 'jump';
+          e.vy = -860; // pulo mais alto
+          e.onGround = false;
+          e.frame = 0;
+          e.frameTimer = 0;
+          e.actionTimer = 0.8;
+        } else if (e.onGround && e.actionTimer <= 0) {
+          const r = Math.random();
+          if (distToPlayer < 360) {
+            // Perto demais: recua rebobinando ou pula pra longe
+            if (r < 0.45) {
+              e.state = 'jump';
+              e.vy = -860;
+              e.onGround = false;
+              e.frame = 0;
+              e.frameTimer = 0;
+              e.actionTimer = 0.9;
+            } else {
+              e.state = 'walk_back';
+              e.frame = Math.max(0, assets.enemy1.correndo.length - 1);
+              e.frameTimer = 0;
+              e.actionTimer = 0.7 + Math.random() * 0.5;
+            }
+          } else if (e.state === 'walk_fwd' || e.state === 'walk_back') {
+            if (r < 0.32) {
+              e.state = 'pause';
+              e.actionTimer = 0.4 + Math.random() * 0.4;
+            } else if (r < 0.62) {
+              e.state = 'jump';
+              e.vy = -860;
+              e.onGround = false;
+              e.frame = 0;
+              e.frameTimer = 0;
+              e.actionTimer = 0.9 + Math.random() * 0.7;
+            } else if (distToPlayer > 540) {
+              e.state = 'walk_fwd';
+              e.frame = 0;
+              e.frameTimer = 0;
+              e.actionTimer = 0.7 + Math.random() * 0.6;
+            } else {
+              e.state = 'walk_back';
+              e.frame = Math.max(0, assets.enemy1.correndo.length - 1);
+              e.frameTimer = 0;
+              e.actionTimer = 0.6 + Math.random() * 0.6;
+            }
+          } else {
+            e.state = distToPlayer > 480 ? 'walk_fwd' : 'walk_back';
+            e.frame = e.state === 'walk_fwd' ? 0 : Math.max(0, assets.enemy1.correndo.length - 1);
+            e.frameTimer = 0;
+            e.actionTimer = 0.7 + Math.random() * 0.6;
+          }
+        }
+
+        // Disparo do inimigo (saindo da Uzi na frente)
+        if (e.shootTimer <= 0) {
+          const muzzleX = e.x + e.facing * 86;
+          const muzzleY = e.y - 111;
+          enemyBullets.push({
+            x: muzzleX,
+            y: muzzleY,
+            vx: e.facing * 760,
+            life: 1.6,
+          });
+          for (let k = 0; k < 4; k++) {
+            particles.push({
+              x: muzzleX,
+              y: muzzleY,
+              vx: e.facing * (90 + Math.random() * 180),
+              vy: (Math.random() - 0.5) * 110,
+              life: 0.12 + Math.random() * 0.06,
+              size: 3 + Math.random() * 3,
+              color: k % 2 === 0 ? '#ffd166' : '#ff6b6b',
+            });
+          }
+          e.shootTimer = 1.0 + Math.random() * 1.1;
+        }
+
+        // Movimento horizontal do inimigo (mais rápido + paradinha)
+        const walkSpeed = 245;
+        if (e.state === 'walk_fwd') {
+          e.vx = e.facing * walkSpeed;
+        } else if (e.state === 'walk_back') {
+          e.vx = -e.facing * walkSpeed;
+        } else if (e.state === 'pause') {
+          e.vx = 0;
+        } else {
+          e.vx = e.facing * (walkSpeed * 0.65);
+        }
+
+        e.x += e.vx * dt;
+        e.vy += player.gravity * dt;
+        e.y += e.vy * dt;
+        if (e.y >= GROUND_Y) {
+          e.y = GROUND_Y;
+          e.vy = 0;
+          if (!e.onGround) {
+            e.onGround = true;
+            e.state = 'walk_fwd';
+            e.frame = 0;
+            e.frameTimer = 0;
+          }
+        }
+
+        // Animação do inimigo
+        if (e.state === 'jump') {
+          const seq = assets.enemy1.pulo;
+          e.frameTimer += dt;
+          const fd = 1 / 32;
+          while (e.frameTimer >= fd) {
+            e.frameTimer -= fd;
+            if (e.frame < seq.length - 1) e.frame++;
+          }
+        } else if (e.state === 'walk_fwd') {
+          const seq = assets.enemy1.correndo;
+          e.frameTimer += dt;
+          const fd = 1 / 24;
+          while (e.frameTimer >= fd) {
+            e.frameTimer -= fd;
+            e.frame = (e.frame + 1) % Math.max(1, seq.length);
+          }
+        } else if (e.state === 'walk_back') {
+          // Mesmo sprite correndo, só que REBOBINANDO
+          const seq = assets.enemy1.correndo;
+          e.frameTimer += dt;
+          const fd = 1 / 24;
+          while (e.frameTimer >= fd) {
+            e.frameTimer -= fd;
+            e.frame = e.frame > 0 ? e.frame - 1 : Math.max(0, seq.length - 1);
+          }
+        }
+      }
+
+      // Atualiza tiros dos inimigos + colisão com Fosco
+      for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        const b = enemyBullets[i];
+        b.x += b.vx * dt;
+        b.life -= dt;
+
+        let hitPlayer = false;
+        if (player.invulnTimer <= 0 && player.state !== 'dying' && player.state !== 'dead') {
+          const hitHalfW = 42;
+          const hitTop = player.y - 240;
+          const hitBottom = player.y;
+          if (b.x >= player.x - hitHalfW && b.x <= player.x + hitHalfW && b.y >= hitTop && b.y <= hitBottom) {
+            hitPlayer = true;
+            player.hp = Math.max(0, player.hp - 1);
+            player.invulnTimer = 0.45;
+            updateHpBar();
+            for (let k = 0; k < 6; k++) {
+              particles.push({
+                x: b.x,
+                y: b.y,
+                vx: (Math.random() - 0.5) * 240,
+                vy: (Math.random() - 0.5) * 240,
+                life: 0.2 + Math.random() * 0.1,
+                size: 3 + Math.random() * 4,
+                color: k % 2 === 0 ? '#ff6b6b' : '#fff3b0',
+              });
+            }
+            if (player.hp <= 0) {
+              player.state = 'dying';
+              player.frame = 0;
+              player.frameTimer = 0;
+              player.vx = 0;
+            }
+          }
+        }
+
+        if (hitPlayer || b.life <= 0) enemyBullets.splice(i, 1);
       }
 
       // Atualiza partículas
@@ -697,11 +1136,13 @@
         idle: assets.anims.parado,
         start_run: assets.anims.iniciando_corrida,
         run: assets.anims.correndo,
-        jump_idle: assets.anims.pulo_parado,
+        jump_idle: assets.anims.pulo_correndo,
         jump_run: assets.anims.pulo_correndo,
         draw: assets.anims.sacando_arma,
         holster: assets.anims.sacando_arma,
         shoot: assets.anims.atirando,
+        dying: assets.anims.morrendo,
+        dead: assets.anims.morrendo,
       };
       const seq = seqMap[player.state] || [];
       const sprite = seq[Math.max(0, Math.min(player.frame, seq.length - 1))];
@@ -713,9 +1154,31 @@
         const dw = sprite.naturalWidth * player.scale;
         const dh = sprite.naturalHeight * player.scale;
         ctx.save();
+        if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 18) % 2 === 0 && player.state !== 'dying' && player.state !== 'dead') {
+          ctx.globalAlpha = 0.5;
+        }
         ctx.translate(sx, sy);
         ctx.scale(player.facing, 1);
         ctx.drawImage(sprite, -dw / 2, -dh * FEET_ANCHOR_Y, dw, dh);
+        ctx.restore();
+      }
+
+      // Inimigos (Bandido 1) — sprite original olha para a esquerda, por isso o -e.facing
+      for (const e of enemies) {
+        const seq = e.state === 'dying'
+          ? assets.enemy1.morrendo
+          : (e.state === 'jump' ? assets.enemy1.pulo : assets.enemy1.correndo);
+        const esprite = seq[Math.max(0, Math.min(e.frame, seq.length - 1))];
+        if (!esprite) continue;
+        const dw = esprite.naturalWidth * e.scale;
+        const dh = esprite.naturalHeight * e.scale;
+        ctx.save();
+        ctx.translate(e.x - cameraX, e.y);
+        ctx.scale(-e.facing, 1);
+        if (e.state === 'dying' && e.fadeTimer < 0.8) {
+          ctx.globalAlpha = Math.max(0, e.fadeTimer / 0.8);
+        }
+        ctx.drawImage(esprite, -dw / 2, -dh * FEET_ANCHOR_Y, dw, dh);
         ctx.restore();
       }
 
@@ -728,6 +1191,15 @@
         ctx.beginPath();
         ctx.moveTo(bx, b.y);
         ctx.lineTo(bx - Math.sign(b.vx) * 28, b.y);
+        ctx.stroke();
+      }
+      for (const b of enemyBullets) {
+        const bx = b.x - cameraX;
+        ctx.strokeStyle = '#ff6b6b';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(bx, b.y);
+        ctx.lineTo(bx - Math.sign(b.vx) * 24, b.y);
         ctx.stroke();
       }
       ctx.restore();
@@ -799,7 +1271,7 @@
     const loadingSubEl = document.getElementById('loading-sub');
     const startBtnEl = document.getElementById('start-btn');
 
-    const TOTAL_ASSETS = 3 + 36 + 5 + 28 + 36 + 27 + 12 + 11;
+    const TOTAL_ASSETS = 3 + 36 + 5 + 28 + 24 + 27 + 12 + 11 + 107 + 24 + 24 + 54;
     let loadedAssets = 0;
 
     function updateProgress() {
@@ -816,10 +1288,10 @@
       });
     }
 
-    async function loadSequenceTracked(folder, prefix, count) {
+    async function loadSequenceTracked(folder, prefix, count, ext = 'webp') {
       const promises = [];
       for (let i = 0; i < count; i++) {
-        promises.push(loadImageTracked(`sprites/${folder}/${prefix}_${pad5(i)}.webp`));
+        promises.push(loadImageTracked(encodeURI(`sprites/${folder}/${prefix}_${pad5(i)}.${ext}`)));
       }
       const imgs = await Promise.all(promises);
       return imgs.filter(Boolean);
@@ -828,17 +1300,21 @@
     async function init() {
       progressTextEl.textContent = `0% (0 / ${TOTAL_ASSETS})`;
 
-      const [bg, midRaw, fgRaw, idle, initRun, run, jumpIdle, jumpRun, aim, shoot] = await Promise.all([
+      const [bg, midRaw, fgRaw, idle, initRun, run, jumpIdle, jumpRun, aim, shoot, die, eRun, eJump, eDie] = await Promise.all([
         loadImageTracked(encodeURI('cenario 1/Camada de fundo — Céu e morros ao longe (Parallax).webp')),
         loadImageTracked(encodeURI('cenario 1/Camada intermediária — Becos, lajes e fiação (Midground).webp')),
         loadImageTracked(encodeURI('cenario 1/Camada jogável — Plataformas em silhueta (Foreground).webp')),
         loadSequenceTracked('parado', 'parado', 36),
         loadSequenceTracked('iniciando_corrida', 'iniciando_corrida', 5),
         loadSequenceTracked('correndo', 'correndo', 28),
-        loadSequenceTracked('pulo_parado', 'pulo_parado', 36),
+        loadSequenceTracked('pulo_parado', 'pulo_parado', 24),
         loadSequenceTracked('pulo_correndo', 'pulo_correndo', 27),
         loadSequenceTracked('sacando_arma', 'sacando_arma', 12),
         loadSequenceTracked('atirando', 'atirando', 11),
+        loadSequenceTracked('morrendo', 'morrendo', 107, 'webp'),
+        loadSequenceTracked('bandido 1/correndo', 'frente tras', 24, 'webp'),
+        loadSequenceTracked('bandido 1/pulo', 'pulo', 24, 'webp'),
+        loadSequenceTracked('bandido 1/morrendo', 'morrendo', 54, 'webp'),
       ]);
 
       loadingSubEl.textContent = 'Processando camadas do cenário...';
@@ -855,6 +1331,10 @@
       assets.anims.pulo_correndo = jumpRun;
       assets.anims.sacando_arma = aim;
       assets.anims.atirando = shoot;
+      assets.anims.morrendo = die;
+      assets.enemy1.correndo = eRun;
+      assets.enemy1.pulo = eJump;
+      assets.enemy1.morrendo = eDie;
 
       // Posiciona a câmera corretamente antes do primeiro frame
       const isMobileCropped = (window.innerWidth / Math.max(1, window.innerHeight)) < (W / H - 0.05);
