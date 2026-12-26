@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Fosco Game — Teste de Mecânica</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #0d1014;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .frame {
+      position: relative;
+      width: min(1280px, 100vw);
+      max-height: 100dvh;
+      aspect-ratio: 16 / 9;
+      border: 2px solid #2a2f38;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #1a242b;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(10, 12, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      pointer-events: none;
+    }
+
+    .hud kbd {
+      background: #232833;
+      border: 1px solid #3c4352;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffd166;
+    }
+
+    .state {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(10, 12, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #e5e7eb;
+      pointer-events: none;
+    }
+
+    /* ===== Tela de Loading ===== */
+    .loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 40%, #1d242d 0%, #0d1014 80%);
+      text-align: center;
+      z-index: 20;
+    }
+
+    .loading.hidden {
+      display: none;
+    }
+
+    .loading-title {
+      font-size: clamp(20px, 4vw, 32px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffd166;
+      text-transform: uppercase;
+    }
+
+    .loading-sub {
+      font-size: clamp(12px, 2.2vw, 14px);
+      color: #cbd5e1;
+    }
+
+    .progress-wrap {
+      width: min(360px, 82%);
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff9f1c, #ffd166);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+
+    .start-btn {
+      display: none;
+      margin-top: 6px;
+      padding: 12px 34px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #0d1014;
+      background: linear-gradient(180deg, #ffd166, #ff9f1c);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 159, 28, 0.35);
+    }
+
+    .start-btn.ready {
+      display: inline-block;
+    }
+
+    /* ===== Controles Touch (Celular / Tablet) ===== */
+    .touch-controls {
+      display: none;
+      position: fixed;
+      inset: auto 0 0 0;
+      padding: 14px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .touch-group {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 209, 102, 0.55);
+      background: rgba(15, 20, 28, 0.62);
+      color: #f8fafc;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .touch-btn.action {
+      width: 72px;
+      height: 72px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    .touch-btn.shoot {
+      border-color: rgba(255, 107, 107, 0.75);
+      background: rgba(60, 18, 22, 0.62);
+      color: #ffe3e3;
+    }
+
+    .touch-btn.active {
+      transform: scale(0.93);
+      background: rgba(255, 209, 102, 0.35);
+      border-color: #ffd166;
+    }
+
+    .touch-btn.shoot.active {
+      background: rgba(255, 107, 107, 0.45);
+      border-color: #ff6b6b;
+    }
+
+    @media (hover: none),
+    (pointer: coarse),
+    (max-width: 900px) {
+      .frame {
+        position: fixed;
+        inset: 0;
+        border: none;
+        border-radius: 0;
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        aspect-ratio: auto;
+        box-shadow: none;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center bottom;
+      }
+
+      .hud {
+        display: none;
+      }
+
+      .state {
+        top: max(8px, env(safe-area-inset-top));
+        right: max(8px, env(safe-area-inset-right));
+        font-size: 11px;
+        padding: 4px 8px;
+      }
+
+      .touch-controls {
+        display: flex;
+      }
+
+      .touch-btn {
+        width: 58px;
+        height: 58px;
+      }
+
+      .touch-btn.action {
+        width: 68px;
+        height: 68px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="frame">
+    <div id="loading" class="loading">
+      <div class="loading-title">Fosco Game</div>
+      <div id="loading-sub" class="loading-sub">Carregando cenário e sprites...</div>
+      <div class="progress-wrap">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div id="progress-text" class="progress-text">0% (0 / 0)</div>
+      <button id="start-btn" class="start-btn" type="button">JOGAR</button>
+    </div>
+    <canvas id="game" width="1280" height="720"></canvas>
+    <div class="hud">
+      <div><kbd>←</kbd> <kbd>→</kbd> Correr &nbsp; <kbd>Espaço</kbd> Pular &nbsp; <kbd>A</kbd> Sacar / Atirar (segurar)
+      </div>
+    </div>
+    <div id="state" class="state">Estado: parado</div>
+  </div>
+
+  <div class="touch-controls" aria-label="Controles de toque">
+    <div class="touch-group">
+      <button id="btn-left" class="touch-btn" type="button" aria-label="Esquerda">◀</button>
+      <button id="btn-right" class="touch-btn" type="button" aria-label="Direita">▶</button>
+    </div>
+    <div class="touch-group">
+      <button id="btn-jump" class="touch-btn action" type="button" aria-label="Pular">PULO</button>
+      <button id="btn-shoot" class="touch-btn action shoot" type="button" aria-label="Atirar">ATIRAR</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const loadingEl = document.getElementById('loading');
+    const stateEl = document.getElementById('state');
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const GROUND_Y = 585; // altura da linha do chão jogável
+    const FEET_ANCHOR_Y = 0.825; // fração vertical dos pés dentro do sprite 720x1280
+    const MUZZLE_OFFSET_X_RATIO = 0.325; // distância horizontal do cano da arma a partir do centro do sprite
+    const MUZZLE_OFFSET_Y_RATIO = 0.305 - FEET_ANCHOR_Y; // altura do cano da arma em relação aos pés
+
+    // ===== Helpers de carregamento =====
+    function loadImage(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          console.warn('Falha ao carregar:', src);
+          resolve(null);
+        };
+        img.src = src;
+      });
+    }
+
+    // Remove fundo branco puro/quase-branco das camadas de cenário
+    function stripWhiteBg(img, threshold = 238) {
+      if (!img) return null;
+      const off = document.createElement('canvas');
+      off.width = img.naturalWidth;
+      off.height = img.naturalHeight;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0);
+      const data = octx.getImageData(0, 0, off.width, off.height);
+      const d = data.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r >= threshold && g >= threshold && b >= threshold) {
+          d[i + 3] = 0;
+        }
+      }
+      octx.putImageData(data, 0, 0);
+      return off;
+    }
+
+    function pad5(n) {
+      return String(n).padStart(5, '0');
+    }
+
+    async function loadSequence(folder, prefix, count) {
+      const promises = [];
+      for (let i = 0; i < count; i++) {
+        promises.push(loadImage(`sprites/${folder}/${prefix}_${pad5(i)}.png`));
+      }
+      const imgs = await Promise.all(promises);
+      return imgs.filter(Boolean);
+    }
+
+    // ===== Estado do jogo =====
+    const keys = {
+      left: false,
+      right: false,
+      jump: false,
+      action: false, // A = sacar / atirar / rebobinar
+    };
+
+    const player = {
+      x: 280,
+      y: GROUND_Y,
+      vx: 0,
+      vy: 0,
+      facing: 1, // 1 = direita, -1 = esquerda
+      onGround: true,
+      speed: 360,
+      jumpForce: -720,
+      gravity: 1900,
+      state: 'idle', // idle | start_run | run | draw | shoot | holster
+      frame: 0,
+      frameTimer: 0,
+      shootCooldown: 0,
+      scale: 0.58, // compensa sprites em 360x640 (WebP) mantendo mesmo tamanho na tela
+    };
+
+    let cameraX = 0;
+    const bullets = [];
+    const particles = [];
+
+    const assets = {
+      bg: null,
+      mid: null,
+      fg: null,
+      anims: {
+        parado: [],
+        iniciando_corrida: [],
+        correndo: [],
+        pulo_parado: [],
+        pulo_correndo: [],
+        sacando_arma: [],
+        atirando: [],
+      },
+    };
+
+    // ===== Inputs =====
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+      if (e.code === 'ArrowLeft') keys.left = true;
+      if (e.code === 'ArrowRight') keys.right = true;
+      if (e.code === 'Space') {
+        if (player.onGround && !['draw', 'shoot', 'holster'].includes(player.state)) {
+          const isRunning = player.state === 'run' || player.state === 'start_run' || keys.left || keys.right;
+          player.state = isRunning ? 'jump_run' : 'jump_idle';
+          player.frame = 0;
+          player.frameTimer = 0;
+          player.vy = player.jumpForce;
+          player.onGround = false;
+        }
+        keys.jump = true;
+      }
+      if (e.code === 'KeyA') keys.action = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft') keys.left = false;
+      if (e.code === 'ArrowRight') keys.right = false;
+      if (e.code === 'Space') keys.jump = false;
+      if (e.code === 'KeyA') keys.action = false;
+    });
+
+    // ===== Tiros =====
+    function fireBullet() {
+      const refSprite = assets.anims.atirando[0] || assets.anims.parado[0];
+      const sw = refSprite ? refSprite.naturalWidth : 720;
+      const sh = refSprite ? refSprite.naturalHeight : 1280;
+      const dw = sw * player.scale;
+      const dh = sh * player.scale;
+
+      const muzzleX = player.x + player.facing * (dw * MUZZLE_OFFSET_X_RATIO);
+      const muzzleY = player.y + dh * MUZZLE_OFFSET_Y_RATIO;
+
+      bullets.push({
+        x: muzzleX,
+        y: muzzleY,
+        vx: player.facing * 1200,
+        life: 1.2,
+      });
+      for (let i = 0; i < 5; i++) {
+        particles.push({
+          x: muzzleX,
+          y: muzzleY,
+          vx: player.facing * (120 + Math.random() * 240),
+          vy: (Math.random() - 0.5) * 140,
+          life: 0.14 + Math.random() * 0.08,
+          size: 3 + Math.random() * 4,
+          color: i % 2 === 0 ? '#fff3b0' : '#ff9f1c',
+        });
+      }
+    }
+
+    // ===== Atualização =====
+    function update(dt) {
+      const moving = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
+
+      // Só muda direção livremente quando não estiver travado em draw/shoot/holster
+      if (moving !== 0 && !['draw', 'shoot', 'holster'].includes(player.state)) {
+        player.facing = moving;
+      }
+
+      // Cooldown de tiro
+      if (player.shootCooldown > 0) player.shootCooldown -= dt;
+
+      // Máquina de estados
+      const drawLen = assets.anims.sacando_arma.length;
+      const lastDrawFrame = Math.max(0, drawLen - 1);
+
+      if (!player.onGround && (player.state === 'jump_idle' || player.state === 'jump_run')) {
+        // Mantém animação de pulo enquanto estiver no ar
+      } else if (keys.action) {
+        if (player.state === 'holster') {
+          // Se apertar A de novo no meio do rebobinamento, retoma sacando do frame atual
+          player.state = 'draw';
+          player.frameTimer = 0;
+        } else if (player.state !== 'draw' && player.state !== 'shoot') {
+          player.state = 'draw';
+          player.frame = 0;
+          player.frameTimer = 0;
+        }
+      } else {
+        if (player.state === 'shoot') {
+          // Soltou A enquanto atirava: volta para o último frame de sacando_arma e rebobina
+          player.state = 'holster';
+          player.frame = lastDrawFrame;
+          player.frameTimer = 0;
+        } else if (player.state === 'draw') {
+          // Soltou A enquanto sacava: rebobina do frame atual até o 0
+          player.state = 'holster';
+          player.frameTimer = 0;
+        } else if (player.state !== 'holster') {
+          if (moving !== 0) {
+            if (player.state === 'idle') {
+              player.state = 'start_run';
+              player.frame = 0;
+              player.frameTimer = 0;
+            }
+          } else {
+            if (player.state !== 'idle') {
+              player.state = 'idle';
+              player.frame = 0;
+              player.frameTimer = 0;
+            }
+          }
+        }
+      }
+
+      // Avança frames conforme o estado
+      const fpsMap = {
+        idle: 16,
+        start_run: 22,
+        run: 30,
+        jump_idle: 44,
+        jump_run: 36,
+        draw: 46,    // mais rápido
+        holster: 46, // mesma velocidade rebobinando
+        shoot: 28,
+      };
+      const seqMap = {
+        idle: assets.anims.parado,
+        start_run: assets.anims.iniciando_corrida,
+        run: assets.anims.correndo,
+        jump_idle: assets.anims.pulo_parado,
+        jump_run: assets.anims.pulo_correndo,
+        draw: assets.anims.sacando_arma,
+        holster: assets.anims.sacando_arma,
+        shoot: assets.anims.atirando,
+      };
+
+      const seq = seqMap[player.state] || [];
+      const fps = fpsMap[player.state] || 16;
+
+      if (seq.length > 0) {
+        player.frameTimer += dt;
+        const frameDuration = 1 / fps;
+        while (player.frameTimer >= frameDuration) {
+          player.frameTimer -= frameDuration;
+
+          if (player.state === 'jump_idle' || player.state === 'jump_run') {
+            if (player.frame < seq.length - 1) {
+              player.frame++;
+            }
+          } else if (player.state === 'draw') {
+            if (player.frame < seq.length - 1) {
+              player.frame++;
+            } else {
+              // Chegou no último frame mantendo A: pula para atirando
+              player.state = 'shoot';
+              player.frame = 0;
+              break;
+            }
+          } else if (player.state === 'holster') {
+            if (player.frame > 0) {
+              player.frame--;
+            } else {
+              // Terminou de rebobinar
+              player.state = moving !== 0 ? 'start_run' : 'idle';
+              player.frame = 0;
+              break;
+            }
+          } else if (player.state === 'start_run') {
+            if (player.frame < seq.length - 1) {
+              player.frame++;
+            } else {
+              player.state = 'run';
+              player.frame = 0;
+              break;
+            }
+          } else if (player.state === 'shoot') {
+            player.frame = (player.frame + 1) % seq.length;
+            if (player.frame === 2 && player.shootCooldown <= 0) {
+              fireBullet();
+              player.shootCooldown = 0.14;
+            }
+          } else {
+            player.frame = (player.frame + 1) % seq.length;
+          }
+        }
+      }
+
+      // Movimentação horizontal SÓ acontece durante "correndo" e "pulo_correndo"
+      if ((player.state === 'run' || player.state === 'jump_run') && moving !== 0) {
+        player.vx = moving * player.speed;
+      } else {
+        player.vx = 0;
+      }
+
+      player.x += player.vx * dt;
+      player.vy += player.gravity * dt;
+      player.y += player.vy * dt;
+
+      if (player.y >= GROUND_Y) {
+        player.y = GROUND_Y;
+        player.vy = 0;
+        const wasAirborne = !player.onGround;
+        player.onGround = true;
+        if (wasAirborne && (player.state === 'jump_idle' || player.state === 'jump_run')) {
+          player.state = moving !== 0 ? 'run' : 'idle';
+          player.frame = 0;
+          player.frameTimer = 0;
+        }
+      }
+
+      // Câmera acompanha suavemente (centraliza no Fosco quando a tela do celular corta as laterais)
+      const isMobileCropped = (window.innerWidth / Math.max(1, window.innerHeight)) < (W / H - 0.05);
+      const targetCam = player.x - W * (isMobileCropped ? 0.5 : 0.35);
+      cameraX += (targetCam - cameraX) * Math.min(1, dt * 8);
+
+      // Atualiza tiros
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.x += b.vx * dt;
+        b.life -= dt;
+        if (b.life <= 0) bullets.splice(i, 1);
+      }
+
+      // Atualiza partículas
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      const labels = {
+        idle: 'parado',
+        start_run: 'iniciando corrida',
+        run: 'correndo',
+        jump_idle: 'pulo parado',
+        jump_run: 'pulo correndo',
+        draw: 'sacando arma',
+        holster: 'guardando arma',
+        shoot: 'atirando',
+      };
+      stateEl.textContent = `Estado: ${labels[player.state] || player.state}`;
+    }
+
+    // ===== Renderização com parallax =====
+    function drawTiledLayer(img, parallax, targetY, targetH) {
+      if (!img) return;
+      const iw = img.width || img.naturalWidth;
+      const ih = img.height || img.naturalHeight;
+      if (!iw || !ih) return;
+
+      const drawH = targetH;
+      const drawW = (iw / ih) * drawH;
+      const offset = ((-cameraX * parallax) % drawW + drawW) % drawW;
+
+      for (let x = offset - drawW; x < W + drawW; x += drawW) {
+        ctx.drawImage(img, Math.floor(x), targetY, Math.ceil(drawW) + 1, drawH);
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // 1) Fundo (Céu e morros)
+      if (assets.bg) {
+        drawTiledLayer(assets.bg, 0.12, 0, H);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#5f8b88');
+        grad.addColorStop(0.6, '#d9b56c');
+        grad.addColorStop(1, '#f4c95d');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 2) Plano médio (Becos, lajes, fiação)
+      drawTiledLayer(assets.mid, 0.4, 80, H - 80);
+
+      // 3) Primeiro plano (Plataformas em silhueta) — escala ampliada para casar com o resto do cenário
+      const fgTargetH = 680;
+      const fgTargetY = GROUND_Y - fgTargetH * 0.60;
+      drawTiledLayer(assets.fg, 1.0, fgTargetY, fgTargetH);
+
+      // Base sólida escura abaixo da linha do chão para garantir apoio visual
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, GROUND_Y + 20, W, H - (GROUND_Y + 20));
+
+      // Personagem
+      const seqMap = {
+        idle: assets.anims.parado,
+        start_run: assets.anims.iniciando_corrida,
+        run: assets.anims.correndo,
+        jump_idle: assets.anims.pulo_parado,
+        jump_run: assets.anims.pulo_correndo,
+        draw: assets.anims.sacando_arma,
+        holster: assets.anims.sacando_arma,
+        shoot: assets.anims.atirando,
+      };
+      const seq = seqMap[player.state] || [];
+      const sprite = seq[Math.max(0, Math.min(player.frame, seq.length - 1))];
+
+      const sx = player.x - cameraX;
+      const sy = player.y;
+
+      if (sprite) {
+        const dw = sprite.naturalWidth * player.scale;
+        const dh = sprite.naturalHeight * player.scale;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(player.facing, 1);
+        ctx.drawImage(sprite, -dw / 2, -dh * FEET_ANCHOR_Y, dw, dh);
+        ctx.restore();
+      }
+
+      // Tiros
+      ctx.save();
+      for (const b of bullets) {
+        const bx = b.x - cameraX;
+        ctx.strokeStyle = '#fff3b0';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(bx, b.y);
+        ctx.lineTo(bx - Math.sign(b.vx) * 28, b.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Partículas de muzzle flash
+      for (const p of particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life * 5);
+        ctx.beginPath();
+        ctx.arc(p.x - cameraX, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ===== Loop principal =====
+    let gameStarted = false;
+    let lastTime = performance.now();
+    function loop(now) {
+      if (!gameStarted) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // ===== Controles Touch =====
+    function triggerJump() {
+      if (!gameStarted) return;
+      if (player.onGround && !['draw', 'shoot', 'holster'].includes(player.state)) {
+        const isRunning = player.state === 'run' || player.state === 'start_run' || keys.left || keys.right;
+        player.state = isRunning ? 'jump_run' : 'jump_idle';
+        player.frame = 0;
+        player.frameTimer = 0;
+        player.vy = player.jumpForce;
+        player.onGround = false;
+      }
+      keys.jump = true;
+    }
+
+    function bindHoldButton(id, onPress, onRelease) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const start = (e) => {
+        e.preventDefault();
+        btn.classList.add('active');
+        onPress();
+      };
+      const end = (e) => {
+        e.preventDefault();
+        btn.classList.remove('active');
+        onRelease();
+      };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', end);
+      btn.addEventListener('pointercancel', end);
+      btn.addEventListener('pointerleave', end);
+    }
+
+    bindHoldButton('btn-left', () => { keys.left = true; }, () => { keys.left = false; });
+    bindHoldButton('btn-right', () => { keys.right = true; }, () => { keys.right = false; });
+    bindHoldButton('btn-jump', triggerJump, () => { keys.jump = false; });
+    bindHoldButton('btn-shoot', () => { keys.action = true; }, () => { keys.action = false; });
+
+    // ===== Carregamento com barra de progresso real =====
+    const progressBarEl = document.getElementById('progress-bar');
+    const progressTextEl = document.getElementById('progress-text');
+    const loadingSubEl = document.getElementById('loading-sub');
+    const startBtnEl = document.getElementById('start-btn');
+
+    const TOTAL_ASSETS = 3 + 36 + 5 + 28 + 36 + 27 + 12 + 11;
+    let loadedAssets = 0;
+
+    function updateProgress() {
+      loadedAssets++;
+      const pct = Math.min(100, Math.round((loadedAssets / TOTAL_ASSETS) * 100));
+      progressBarEl.style.width = `${pct}%`;
+      progressTextEl.textContent = `${pct}% (${loadedAssets} / ${TOTAL_ASSETS})`;
+    }
+
+    function loadImageTracked(src) {
+      return loadImage(src).then((img) => {
+        updateProgress();
+        return img;
+      });
+    }
+
+    async function loadSequenceTracked(folder, prefix, count) {
+      const promises = [];
+      for (let i = 0; i < count; i++) {
+        promises.push(loadImageTracked(`sprites/${folder}/${prefix}_${pad5(i)}.webp`));
+      }
+      const imgs = await Promise.all(promises);
+      return imgs.filter(Boolean);
+    }
+
+    async function init() {
+      progressTextEl.textContent = `0% (0 / ${TOTAL_ASSETS})`;
+
+      const [bg, midRaw, fgRaw, idle, initRun, run, jumpIdle, jumpRun, aim, shoot] = await Promise.all([
+        loadImageTracked(encodeURI('cenario 1/Camada de fundo — Céu e morros ao longe (Parallax).webp')),
+        loadImageTracked(encodeURI('cenario 1/Camada intermediária — Becos, lajes e fiação (Midground).webp')),
+        loadImageTracked(encodeURI('cenario 1/Camada jogável — Plataformas em silhueta (Foreground).webp')),
+        loadSequenceTracked('parado', 'parado', 36),
+        loadSequenceTracked('iniciando_corrida', 'iniciando_corrida', 5),
+        loadSequenceTracked('correndo', 'correndo', 28),
+        loadSequenceTracked('pulo_parado', 'pulo_parado', 36),
+        loadSequenceTracked('pulo_correndo', 'pulo_correndo', 27),
+        loadSequenceTracked('sacando_arma', 'sacando_arma', 12),
+        loadSequenceTracked('atirando', 'atirando', 11),
+      ]);
+
+      loadingSubEl.textContent = 'Processando camadas do cenário...';
+      // Pequena pausa para o navegador pintar o 100% antes do processamento de pixels
+      await new Promise((r) => setTimeout(r, 40));
+
+      assets.bg = bg;
+      assets.mid = stripWhiteBg(midRaw);
+      assets.fg = stripWhiteBg(fgRaw);
+      assets.anims.parado = idle;
+      assets.anims.iniciando_corrida = initRun;
+      assets.anims.correndo = run;
+      assets.anims.pulo_parado = jumpIdle;
+      assets.anims.pulo_correndo = jumpRun;
+      assets.anims.sacando_arma = aim;
+      assets.anims.atirando = shoot;
+
+      // Posiciona a câmera corretamente antes do primeiro frame
+      const isMobileCropped = (window.innerWidth / Math.max(1, window.innerHeight)) < (W / H - 0.05);
+      cameraX = player.x - W * (isMobileCropped ? 0.5 : 0.35);
+
+      // Desenha o primeiro frame por trás do botão JOGAR
+      draw();
+
+      loadingSubEl.textContent = 'Tudo pronto!';
+      startBtnEl.classList.add('ready');
+
+      startBtnEl.addEventListener('click', () => {
+        const isTouch = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 900px)').matches;
+        if (isTouch) {
+          const el = document.documentElement;
+          const reqFs = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (reqFs) {
+            Promise.resolve(reqFs.call(el))
+              .then(() => {
+                if (screen.orientation && screen.orientation.lock) {
+                  return screen.orientation.lock('landscape').catch(() => { });
+                }
+              })
+              .catch(() => { });
+          }
+        }
+        loadingEl.classList.add('hidden');
+        gameStarted = true;
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }, { once: true });
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
